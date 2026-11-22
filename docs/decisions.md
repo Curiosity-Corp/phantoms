@@ -20,7 +20,8 @@ _Last verified: 2026-11-11_ (index checked against the entries below)
 | 010 | Keycloak remains the self-hosted OIDC example | 2026-11-03 | Active |
 | 011 | The AI layer stays a thin adapter on the AI SDK | 2026-11-03 | Active |
 | 012 | Observability and browser tests are small, opt-in and pinned | 2026-11-03 | Active |
-| 013 | pgvector first; Milvus and SeaweedFS as tested optional profiles | 2026-11-04 | Active |
+| 013 | pgvector first; Milvus and SeaweedFS as tested optional profiles | 2026-11-04 | Active (CI clause superseded by 014) |
+| 014 | Milvus runs in CI from a derived image that any uid can run | 2026-11-22 | Active |
 
 Add a row here with every new entry. A superseded entry keeps its row with status "Superseded by NNN".
 
@@ -142,6 +143,18 @@ Each row below was checked on 2026-11-03 and needs no new decision. "Revisit whe
 **Reason:** pgvector adds no service and keeps chunks, source records, authorization and backups in one database. Milvus is a better fit once a measured need (scale, latency, hybrid search, independent scaling) outgrows it. No official Milvus 3 and SeaweedFS compatibility statement was found, so the pairing is tested rather than assumed: object write/read, vector insert/search, and Milvus segment files landing in SeaweedFS.
 **Choices:** SeaweedFS (Apache-2.0, active) rather than MinIO, whose repository was archived on 2026-04-24; the S3 API keeps the client portable, and RustFS is an untested alternative. Versions are the newest whose images were at least two weeks old on the check date, not the newest releases (see `version-policy.md`). pgvector is pinned to the 0.8.6 image; the starter uses HNSW, so the IVFFlat fix in 0.8.7 does not apply to it. The default migrations never need pgvector; the vector migrations are separate.
 **Tradeoff:** The optional stack adds a second Compose database, three more services and an optional CI job. Milvus has no CI coverage until a runner can run it. The tested backup procedure is a cold volume copy with downtime; production needs an online method (see `retrieval.md`). Decision 003 still holds: nothing here is in the default path.
+
+Superseded by 014 for the Milvus CI clause only: Milvus now runs in CI.
+
+## 014 — Milvus runs in CI from a derived image that any uid can run
+
+**Date:** 2026-11-22
+**Supersedes:** the clause of 013 that keeps the Milvus test local only.
+**Decision:** Derive a Milvus image (`ci/milvus/Dockerfile`) from the upstream image pinned by tag and digest. It changes permissions only: group 0 gets the owner's rights on `/milvus`, everyone may read and run `/milvus`, and `/var/lib/milvus` is world-writable with the sticky bit. The pipeline builds it with the Launch Sequence rootless BuildKit job (`milvus-ci-image`), and `milvus-integration` runs it as a service by the exported digest, with SeaweedFS and etcd, under `RETRIEVAL_INTEGRATION=1`. Both jobs run on default-branch pipelines that change an input, and on every scheduled pipeline. Compose keeps the upstream image, now pinned by the same digest.
+**Evidence:** The upstream Dockerfile (`build/docker/milvus/ubuntu22.04/Dockerfile` at v3.0.3) creates `/var/lib/milvus` as `milvus:milvus` and copies the binary, libraries and configs with `--chown=milvus:milvus --chmod=774`, so another uid can read the binary but not run it. That is the "Permission denied" from 013. The runner pool's pod security context sets uid 1000, gid 1000 and fsGroup 1000 for every container, so the arbitrary-uid pattern of group 0 alone would not help there. A service `kubernetes: user: 999` was refused (job attempts on the branch of !12).
+**Options not taken:** a runner that allows uid 999 for one job (option 1 of #13) widens the shared pool's security context for one test; accepting a local-only check (option 3) leaves Milvus regressions hidden until someone runs the profile by hand.
+**Tradeoff:** The image is built only on the protected default branch, because merge request pipelines have no builder, so a merge request lints the Dockerfile but does not run the Milvus test. It is a CI test fixture, so it is neither signed nor deployed. The writable data directory is acceptable only because the data there is disposable; a real deployment mounts a volume there.
+**Revisit when:** upstream Milvus images become runnable by an arbitrary uid (then use them directly), merge request pipelines gain a builder, or the runner pool allows a per-service user.
 
 ## Superseding a decision
 

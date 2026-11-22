@@ -93,7 +93,8 @@ services:
 
   milvus:
     profiles: ["retrieval"]
-    image: milvusdb/milvus:v3.0.3
+    # The tag and digest repeat ci/milvus/Dockerfile, which derives the CI image.
+    image: milvusdb/milvus:v3.0.3@sha256:08747249b27c64f158db79a53ba008f89314ee240c731e585a7ec4fb7140731e
     restart: unless-stopped
     command: ["milvus", "run", "standalone"]
     environment:

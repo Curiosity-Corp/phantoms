@@ -190,10 +190,8 @@ e2e:
 # images. Create the schedule in the project's CI/CD settings. Versions repeat
 # compose.yaml; change them together (docs/retrieval.md).
 #
-# Milvus is not part of this job. The shared runner pool starts every container
-# as uid 1000 and refuses a per-service user, and the Milvus image can only be
-# run by its own uid 999, so Milvus cannot start here. The Milvus job for a
-# runner without that limit is in docs/ci-cd.md.
+# Milvus is not part of this job: it needs an image built on the protected
+# default branch (milvus-ci-image and milvus-integration below).
 pgvector-objects-integration:
   stage: preflight
   image: '${IMAGE_REGISTRY}/dockerhub-proxy/oven/bun:1.4.4-slim'
@@ -262,6 +260,7 @@ dockerfile-lint-mr:
   script:
     - hadolint --version
     - hadolint --failure-threshold warning Dockerfile
+    - hadolint --failure-threshold warning ci/milvus/Dockerfile
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH =~ /^renovate\//'
@@ -282,6 +281,137 @@ build:
     PUSH_LATEST: 'false'
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# Milvus in CI (decision 014, docs/retrieval.md). The upstream Milvus image runs
+# only as uid 999; the runner pool starts every container as uid 1000 and gid
+# 1000 and refuses a per-service user. ci/milvus/Dockerfile derives an image
+# that any uid can run. It is built here with the same rootless BuildKit
+# dispatcher, then the next job runs it as a service by the digest this build
+# exports. Building needs the protected default branch, so both jobs run on
+# default-branch pipelines when an input changes, and on every scheduled
+# pipeline. Merge requests lint the Dockerfile (dockerfile-lint-mr).
+.milvus-ci:rules:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - ci/milvus/**/*
+        - compose.yaml
+        - .gitlab-ci.yml
+        - apps/api/test/retrieval.integration.test.ts
+
+milvus-ci-image:
+  extends:
+    - .build:buildkit
+    - .milvus-ci:rules
+  variables:
+    IMAGE_NAME: 'phantoms-milvus-ci'
+    CONTEXT_DIR: 'ci/milvus'
+    DOCKERFILE: 'Dockerfile'
+    IMAGE_TAG: '${CI_COMMIT_SHORT_SHA}-${CI_PIPELINE_IID}-${CI_JOB_ID}'
+    PUSH_LATEST: 'false'
+    # A CI test fixture, never deployed: it is not signed, and the in-build
+    # SBOM of the 600 MB upstream image is skipped.
+    BUILD_SIGN_WITH_NOTATION: 'false'
+    NOTATION_SECRET: 'phantoms-build-no-signing-secret'
+    BUILD_GENERATE_SBOM: 'false'
+
+# The Milvus integration test (RETRIEVAL_INTEGRATION=1): an S3 round trip in
+# SeaweedFS, then a Milvus collection, insert, search and drop, with Milvus
+# segment files checked in the SeaweedFS bucket. Service versions repeat
+# compose.yaml; change them together.
+milvus-integration:
+  extends: .milvus-ci:rules
+  stage: regression
+  image: '${IMAGE_REGISTRY}/dockerhub-proxy/oven/bun:1.4.4-slim'
+  needs:
+    - job: milvus-ci-image
+      artifacts: true
+  services:
+    - name: '${IMAGE_REGISTRY}/dockerhub-proxy/chrislusf/seaweedfs:4.48'
+      alias: seaweedfs
+      command: ['server', '-dir=/data', '-s3', '-s3.port=8333', '-master.volumeSizeLimitMB=512']
+      variables:
+        AWS_ACCESS_KEY_ID: 'ci-only-access'
+        AWS_SECRET_ACCESS_KEY: 'ci-only-secret'
+    - name: 'quay.io/coreos/etcd:v3.5.34'
+      alias: etcd
+      # Configured by environment so the image's own start command is used.
+      variables:
+        ETCD_ADVERTISE_CLIENT_URLS: 'http://etcd:2379'
+        ETCD_LISTEN_CLIENT_URLS: 'http://0.0.0.0:2379'
+        # The etcd image has no data directory the job's uid may write.
+        ETCD_DATA_DIR: '/dev/shm/etcd'
+    # BUILT_IMAGE_REF is the digest reference exported by milvus-ci-image.
+    - name: '${BUILT_IMAGE_REF}'
+      alias: milvus
+      # Services start together and one that exits is not restarted, so Milvus
+      # waits for etcd and SeaweedFS before it starts.
+      command:
+        - sh
+        - -c
+        - >-
+          until curl -fsS http://etcd:2379/health >/dev/null
+          && curl -fsS http://seaweedfs:9333/cluster/status >/dev/null;
+          do sleep 2; done;
+          exec milvus run standalone
+      variables:
+        ETCD_ENDPOINTS: 'etcd:2379'
+        MINIO_ADDRESS: 'seaweedfs:8333'
+        MINIO_PORT: '8333'
+        MINIO_ACCESS_KEY_ID: 'ci-only-access'
+        MINIO_SECRET_ACCESS_KEY: 'ci-only-secret'
+        MINIO_USESSL: 'false'
+        MINIO_BUCKETNAME: 'milvus'
+  variables:
+    NEXT_TELEMETRY_DISABLED: '1'
+    # Print the service containers' logs in the job log; without them a service
+    # that fails to start leaves no trace.
+    CI_DEBUG_SERVICES: 'true'
+    # Milvus standalone needs more memory than the default service allowance.
+    KUBERNETES_SERVICE_MEMORY_REQUEST: '1Gi'
+    KUBERNETES_SERVICE_MEMORY_LIMIT: '4Gi'
+    KUBERNETES_SERVICE_CPU_REQUEST: '500m'
+    KUBERNETES_SERVICE_CPU_LIMIT: '2'
+    RETRIEVAL_INTEGRATION: '1'
+    S3_ENDPOINT: 'http://seaweedfs:8333'
+    S3_ACCESS_KEY: 'ci-only-access'
+    S3_SECRET_KEY: 'ci-only-secret'
+    MILVUS_URL: 'http://milvus:19530'
+    MILVUS_BUCKET: 'milvus'
+  timeout: 20m
+  script:
+    - test -n "${BUILT_IMAGE_DIGEST:-}"
+    - echo "Milvus image ${BUILT_IMAGE_REF}"
+    - bun --version
+    - bun install --frozen-lockfile
+    # Wait for each service to answer; one that never comes up fails the job
+    # and prints every service's health.
+    - |
+      bun -e '
+        const checks = {
+          etcd: "http://etcd:2379/health",
+          seaweedfs: "http://seaweedfs:9333/cluster/status",
+          milvus: "http://milvus:9091/healthz",
+        };
+        for (const [name, url] of Object.entries(checks)) {
+          let ok = false;
+          for (let i = 1; i <= 75 && !ok; i++) {
+            try { const r = await fetch(url); ok = r.ok; } catch {}
+            if (!ok) { if (i % 5 === 0) console.log(`waiting for ${name} (${i}/75)`); await Bun.sleep(4000); }
+          }
+          if (!ok) {
+            console.error(`${name} did not become ready`);
+            for (const [n, u] of Object.entries(checks)) {
+              const r = await fetch(u).then((x) => `${x.status}`, (e) => `unreachable: ${e.message}`);
+              console.error(`diagnostic ${n} ${u}: ${r}`);
+            }
+            process.exit(1);
+          }
+          console.log(`${name} ready`);
+        }
+      '
+    - bun test apps/api/test/retrieval.integration.test.ts
 
 # Sign the immutable digest from BuildKit with the protected Notation key.
 sign:
