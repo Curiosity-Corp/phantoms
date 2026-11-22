@@ -288,11 +288,17 @@ build:
 # that any uid can run. It is built here with the same rootless BuildKit
 # dispatcher, then the next job runs it as a service by the digest this build
 # exports. Building needs the protected default branch, so both jobs run on
-# default-branch pipelines when an input changes, and on every scheduled
-# pipeline. Merge requests lint the Dockerfile (dockerfile-lint-mr).
+# default-branch pipelines when an input changes, on every scheduled pipeline,
+# and on a default-branch pipeline started by hand (Build > Pipelines > Run
+# pipeline on main). Merge requests lint the Dockerfile (dockerfile-lint-mr).
+#
+# Both jobs are not interruptible, and the image build needs nothing, so it
+# starts with the pipeline: a newer default-branch pipeline (a merge right
+# after this one) can no longer auto-cancel the only run that proves Milvus,
+# as it did to pipeline 161577 (#13).
 .milvus-ci:rules:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web") && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       changes:
         - ci/milvus/**/*
@@ -304,6 +310,9 @@ milvus-ci-image:
   extends:
     - .build:buildkit
     - .milvus-ci:rules
+  # .build:buildkit is interruptible; this run is the Milvus proof, keep it.
+  interruptible: false
+  needs: []
   variables:
     IMAGE_NAME: 'phantoms-milvus-ci'
     CONTEXT_DIR: 'ci/milvus'
@@ -323,6 +332,7 @@ milvus-ci-image:
 milvus-integration:
   extends: .milvus-ci:rules
   stage: regression
+  interruptible: false
   image: '${IMAGE_REGISTRY}/dockerhub-proxy/oven/bun:1.4.4-slim'
   needs:
     - job: milvus-ci-image
