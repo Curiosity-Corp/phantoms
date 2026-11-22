@@ -49,18 +49,24 @@ Each component was last checked against its official release source on the date 
 
 | Component | Last reviewed | Verdict and decision |
 | --- | --- | --- |
-| Bun runtime | 2026-11-03 | Keep (001, no-change table) |
-| Turborepo | 2026-11-03 | Keep, justified (006) |
-| Next.js and React | 2026-11-03 | Keep, static export (004, no-change table) |
-| Hono | 2026-11-03 | Keep (no-change table) |
-| TypeScript | 2026-11-03 | Keep 7.0.2 (no-change table) |
-| Biome | 2026-11-03 | Keep, 2.6.x (no-change table) |
-| Zod | 2026-11-03 | Keep (008) |
-| Drizzle ORM | 2026-11-03 | Keep 0.45.x (007) |
-| AI SDK and adapter | 2026-11-03 | Keep and extend (011) |
-| PostgreSQL | 2026-11-03 | Keep, local Compose only (003) |
-| OpenClaw | 2026-11-03 | Keep optional (no-change table) |
-| Milvus | 2026-11-03 | Keep optional (no-change table) |
-| SeaweedFS | 2026-11-03 | Keep optional (no-change table) |
+| Bun runtime | 2026-11-22 | Keep 1.4.4; 1.4.5 after two weeks (001, no-change table) |
+| Turborepo | 2026-11-22 | Keep, justified (006) |
+| Next.js and React | 2026-11-22 | Keep, static export (004, no-change table) |
+| Hono | 2026-11-22 | Keep (no-change table) |
+| TypeScript | 2026-11-22 | Keep 7.0.2 (no-change table) |
+| Biome | 2026-11-22 | Keep, 2.6.x (no-change table) |
+| Zod | 2026-11-22 | Keep (008) |
+| Drizzle ORM | 2026-11-22 | Keep 0.45.x (007) |
+| postgres.js driver | 2026-11-22 | Keep the 4.x line (018) |
+| AI SDK and adapter | 2026-11-22 | Keep and extend (011) |
+| MCP TypeScript SDK | 2026-11-22 | Keep (no-change table) |
+| OpenTelemetry JS | 2026-11-22 | Move to 3.x at the next refresh (019) |
+| Playwright | 2026-11-22 | Keep (012) |
+| PostgreSQL | 2026-11-22 | Keep 18; 19 waits (015) |
+| Tailwind CSS and shadcn/ui | 2026-11-22 | PHANTOMS+ only; core keeps plain CSS (017) |
+| OpenClaw | 2026-11-22 | Keep optional, separately deployed (016) |
+| Milvus | 2026-11-22 | Keep optional, pinned by digest, runs in CI (013, 014) |
+| SeaweedFS | 2026-11-22 | Keep optional (013, no-change table) |
+| etcd and pgvector | 2026-11-22 | Keep (013, no-change table) |
 | Redis or Valkey | 2026-11-03 | Optional, both named (009) |
 | Keycloak | 2026-11-03 | Self-hosted OIDC example (010) |
