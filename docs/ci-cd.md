@@ -443,8 +443,11 @@ decision 014). The `milvus-ci-image` job builds it with the same rootless
 BuildKit dispatcher as the app image, and `milvus-integration` runs it as a
 service by the digest that build exports, next to SeaweedFS and etcd, with
 `RETRIEVAL_INTEGRATION=1`. Image builds need the protected default branch, so
-both jobs run on default-branch pipelines when one of their inputs changes and
-on every scheduled pipeline; a merge request only lints the Dockerfile. On
+both jobs run on default-branch pipelines when one of their inputs changes, on
+every scheduled pipeline, and on a default-branch pipeline started by hand
+(Run pipeline on `main`); a merge request only lints the Dockerfile. Neither
+job is interruptible and the image build starts with the pipeline, so a newer
+default-branch pipeline cannot auto-cancel the Milvus run (it did once, #13). On
 another GitLab instance, build `ci/milvus/Dockerfile` with your own builder, or
 use the upstream image on a runner that lets it run as uid 999.
 
