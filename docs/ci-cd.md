@@ -250,9 +250,11 @@ database-integration:
 
 # Optional: pgvector and SeaweedFS (S3). Run it from a pipeline schedule or by
 # hand; see docs/retrieval.md. Wait for each service before testing (the
-# `pgvector-objects-integration` job in .gitlab-ci.yml does). To add Milvus on
-# a runner that lets the Milvus image run as its own user (uid 999), add the
-# etcd and Milvus services, a wait for both, and RETRIEVAL_INTEGRATION=1.
+# `pgvector-objects-integration` job in .gitlab-ci.yml does). To add Milvus,
+# use an image that your runner's uid can run (build ci/milvus/Dockerfile, or
+# the upstream image where it may run as uid 999), add the etcd and Milvus
+# services, a wait for both, and RETRIEVAL_INTEGRATION=1 (see the
+# milvus-integration job in .gitlab-ci.yml).
 pgvector-objects-integration:
   stage: verify
   image: oven/bun:1.4.4-slim
@@ -432,13 +434,19 @@ schedule under CI/CD settings. A failing scheduled run shows as a failed
 pipeline. A scheduled pipeline on the default branch also runs that branch's
 other jobs, including the image build.
 
-Milvus is not in this job. On the shared runner pool every job container starts
-as uid 1000 and a per-service `user` is refused, while the Milvus image can only
-be run by its own uid 999 (the service exits with "Permission denied"). Milvus
-is therefore proved locally with `RETRIEVAL_INTEGRATION=1`
-([retrieval.md](retrieval.md)). Running it in CI needs a runner that allows the
-service to run as uid 999, or an image rebuilt to run as an arbitrary user; that
-is a runner or platform decision.
+Milvus is not in this job. The upstream Milvus image can only be run by its own
+uid 999 (its binary and libraries are mode 774), while the shared runner pool
+starts every job container as uid 1000 and gid 1000 and refuses a per-service
+`user`, so the upstream image exits with "Permission denied". The repository
+therefore derives an image that any uid can run (`ci/milvus/Dockerfile`,
+decision 014). The `milvus-ci-image` job builds it with the same rootless
+BuildKit dispatcher as the app image, and `milvus-integration` runs it as a
+service by the digest that build exports, next to SeaweedFS and etcd, with
+`RETRIEVAL_INTEGRATION=1`. Image builds need the protected default branch, so
+both jobs run on default-branch pipelines when one of their inputs changes and
+on every scheduled pipeline; a merge request only lints the Dockerfile. On
+another GitLab instance, build `ci/milvus/Dockerfile` with your own builder, or
+use the upstream image on a runner that lets it run as uid 999.
 
 ## Promotion and operations checklist
 

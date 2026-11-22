@@ -28,7 +28,7 @@ Official sources, opened on 2026-11-03: [Bun releases](https://github.com/oven-s
 | Service | Reference version | Before adoption |
 | --- | --- | --- |
 | OpenClaw | `v2026.10.10` | Fast-moving: review its published security advisories before each pin bump. Review the release, isolate the gateway, and configure per-agent tool permissions. |
-| Milvus | `v3.0.3` | Runnable in the `retrieval` profile and tested against SeaweedFS ([retrieval.md](retrieval.md)). The newest image at least two weeks old on the check date; v3.0.5 was the latest release at the 2026-11-03 review (decision table in [decisions.md](decisions.md)). Verify query workload, authentication, and production backups before adoption. |
+| Milvus | `v3.0.3` | Runnable in the `retrieval` profile and tested against SeaweedFS ([retrieval.md](retrieval.md)). The newest image at least two weeks old on the check date; v3.0.5 was the latest release at the 2026-11-03 review (decision table in [decisions.md](decisions.md)). Pinned by digest in `compose.yaml` and `ci/milvus/Dockerfile` (the CI image that any uid can run, decision 014); change both together. Verify query workload, authentication, and production backups before adoption. |
 | SeaweedFS | `4.48` | Runnable in the `objects` and `retrieval` profiles. Same two-week rule; 4.52 was the latest release at the 2026-11-03 review. Test retention, access control, and recovery with your client before adoption. |
 | etcd | `v3.5.34` | Milvus metadata store in the `retrieval` profile. |
 | pgvector | `0.8.6` (image `pgvector/pgvector:0.8.6-pg18`, PostgreSQL 18.6) | Runnable in the `pgvector` profile. `0.8.7` fixes an IVFFlat build overflow and was newer than two weeks only after this review; the starter uses HNSW. |
