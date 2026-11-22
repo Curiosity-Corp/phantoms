@@ -2,7 +2,7 @@
 
 This small decision log records choices that coding agents should not reverse casually.
 
-_Last verified: 2026-11-11_ (index checked against the entries below)
+_Last verified: 2026-11-22_ (index checked against the entries below)
 
 ## Index
 
@@ -19,9 +19,14 @@ _Last verified: 2026-11-11_ (index checked against the entries below)
 | 009 | Redis stays optional; Valkey is the permissively licensed alternative | 2026-11-03 | Active |
 | 010 | Keycloak remains the self-hosted OIDC example | 2026-11-03 | Active |
 | 011 | The AI layer stays a thin adapter on the AI SDK | 2026-11-03 | Active |
-| 012 | Observability and browser tests are small, opt-in and pinned | 2026-11-03 | Active |
+| 012 | Observability and browser tests are small, opt-in and pinned | 2026-11-03 | Active (OpenTelemetry version line updated by 019) |
 | 013 | pgvector first; Milvus and SeaweedFS as tested optional profiles | 2026-11-04 | Active (CI clause superseded by 014) |
 | 014 | Milvus runs in CI from a derived image that any uid can run | 2026-11-22 | Active |
+| 015 | PostgreSQL stays on 18; 19 waits for its first minor and pgvector images | 2026-11-22 | Active |
+| 016 | OpenClaw stays an optional, separately deployed agent runtime | 2026-11-22 | Active |
+| 017 | Core keeps plain CSS; Tailwind CSS 4 and shadcn/ui belong to PHANTOMS+ | 2026-11-22 | Active |
+| 018 | postgres.js 4 is the PostgreSQL driver | 2026-11-22 | Active |
+| 019 | OpenTelemetry moves to the 3.x line at the next dependency refresh | 2026-11-22 | Active |
 
 Add a row here with every new entry. A superseded entry keeps its row with status "Superseded by NNN".
 
@@ -125,7 +130,7 @@ Each row below was checked on 2026-11-03 and needs no new decision. "Revisit whe
 | Next.js with static export (decision 004) | Keep | 16.x is Active LTS, 15.x is Maintenance LTS with security releases through 2027-01-31 ([support policy](https://nextjs.org/support-policy)); `latest` is 16.4.5. | Next.js 17 is released, or a team needs server-only features (see 004). |
 | Biome | Keep, on 2.6.x | `latest` is 2.6.4, published 2026-10-28 ([releases](https://github.com/biomejs/biome/releases)). The bump from 2.5.15 is made in the dependency-refresh merge request, not here. | A Biome major release, or a rule the team needs that Biome lacks. |
 | TypeScript | Keep 7.0.2 | The native-compiler line is released as 7.0.2 ([release](https://github.com/microsoft/TypeScript/releases/tag/v7.0.2)) and is already the repository's pin. | A newer 7.x release passes `bun run typecheck` and the web build. |
-| OpenClaw (O) | Keep optional | v2026.10.10 is the latest release ([releases](https://github.com/openclaw/openclaw/releases), 2026-11-03), MIT licence. It is fast-moving; its role and requirements are reframed in issue #8. | Issue #8 lands, or a security advisory affects the pinned release. |
+| OpenClaw (O) | Keep optional | v2026.10.10 is the latest release ([releases](https://github.com/openclaw/openclaw/releases), 2026-11-03), MIT licence. It is fast-moving; its role and requirements are reframed in issue #8. | Issue #8 lands, or a security advisory affects the pinned release. Fired; replaced by 016. |
 | Milvus (M) | Keep optional | v3.0.5 is the latest release ([releases](https://github.com/milvus-io/milvus/releases), 2026-10-30). A PostgreSQL-first retrieval step (pgvector) is planned in issue #9 and is not decided here. | Issue #9 lands, or an app has a retrieval workload that PostgreSQL cannot serve. |
 | SeaweedFS (S) | Keep optional | 4.52 is the latest release ([releases](https://github.com/seaweedfs/seaweedfs/releases), 2026-11-02), Apache-2.0, actively pushed. MinIO's repository is [archived and read-only](https://github.com/minio/minio) (the GitHub banner reads 25 April 2026), which supports a non-MinIO default. | An app needs object storage, at which point S3 behaviour is tested with the chosen client. |
 
@@ -135,6 +140,8 @@ Each row below was checked on 2026-11-03 and needs no new decision. "Revisit whe
 **Decision:** The API writes redacted JSON logs with a request ID on every response. OpenTelemetry trace export is off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set, and uses `@hono/otel` with the lean trace packages instead of `@opentelemetry/sdk-node`. `bun test` stays the unit and integration runner (Vitest is not added). Browser journeys use Playwright, run through `bun run test:e2e` against the built static app served with an in-memory task store, and CI runs them in a pinned `mcr.microsoft.com/playwright` image whose tag equals the `@playwright/test` version.
 **Reason:** One runner and few dependencies keep the starter inspectable. Tests that need no database, model provider or network run anywhere. A pinned image avoids downloading browsers on every CI run and keeps browser and library in step. New packages were pinned at releases at least two weeks old on the review date, staying on the OpenTelemetry 2.x line rather than the just-released 3.0 major.
 **Tradeoff:** Playwright's runner is started with `bun run --bun`; Playwright documents Node as its supported runtime, so this is verified here under the pinned Bun release and must be re-checked on each Bun or Playwright bump. The Playwright image also contains a Node binary and the job installs Bun from the npm registry into it; neither is part of the app or the deployment image. The e2e task journey calls the API from the page because the starter has no task screen. Only traces are exported; metrics and OTLP logs are not.
+
+Version line updated by 019: the move to OpenTelemetry 3.x is due at the next dependency refresh.
 
 ## 013 — pgvector first; Milvus and SeaweedFS as tested optional profiles
 
@@ -155,6 +162,75 @@ Superseded by 014 for the Milvus CI clause only: Milvus now runs in CI.
 **Options not taken:** a runner that allows uid 999 for one job (option 1 of #13) widens the shared pool's security context for one test; accepting a local-only check (option 3) leaves Milvus regressions hidden until someone runs the profile by hand.
 **Tradeoff:** The image is built only on the protected default branch, because merge request pipelines have no builder, so a merge request lints the Dockerfile but does not run the Milvus test. It is a CI test fixture, so it is neither signed nor deployed. The writable data directory is acceptable only because the data there is disposable; a real deployment mounts a volume there.
 **Revisit when:** upstream Milvus images become runnable by an arbitrary uid (then use them directly), merge request pipelines gain a builder, or the runner pool allows a per-service user.
+
+## Review of 2026-11-22
+
+The second review of every letter and supporting tool, for issue #2. Versions are the `latest` dist-tag on the npm registry and the newest non-prerelease on each project's release page, read on 2026-11-22. Each entry below is a keep or swap decision that had no entry of its own yet, or whose trigger had fired. The rest are in the no-change table that follows. Pin bumps without a decision behind them belong to the monthly dependency refresh (`version-policy.md`), not to this log.
+
+## 015 — PostgreSQL stays on 18; 19 waits for its first minor and pgvector images
+
+**Date:** 2026-11-22 (review date)
+**Decision:** Keep PostgreSQL 18 for Compose and CI (the pin is `18.6`; `18.7` is the current minor and belongs to the refresh). Do not move to PostgreSQL 19 yet.
+**Evidence:** PostgreSQL 19.0 was released on 2026-11-19; 18 is supported until 2030-11-14 ([versioning policy](https://www.postgresql.org/support/versioning/)). The pgvector README already names PostgreSQL 19 packages and `pg19` image tags ([pgvector](https://github.com/pgvector/pgvector)), but the starter pins its images at releases at least two weeks old.
+**Reason:** The starter has no need for a 19 feature. A new major needs its own check of `drizzle-kit`, postgres.js and the pgvector image together, and 19.0 is three days old.
+**Tradeoff:** A new app starts on the previous major and has an upgrade ahead of it, which `pg_upgrade` or a dump and restore handles.
+**Revisit when:** PostgreSQL 19.1 is out and a `pgvector/pgvector` image for 19 is at least two weeks old, or an app needs a 19 feature.
+
+## 016 — OpenClaw stays an optional, separately deployed agent runtime
+
+**Date:** 2026-11-22 (review date)
+**Decision:** Keep **O** as one example of an agent runtime, deployed on its own and reaching the app only through a narrow authenticated API or the MCP example (`apps/mcp`), as reframed in issue #8 ([architecture](architecture.md#agent-runtime-options)). Its trigger in the 2026-11-03 table ("issue #8 lands") has fired; this entry replaces that row. The reference pin stays `v2026.10.10` until its security advisories have been read for a bump.
+**Evidence:** The newest release is 2026.11.6 (2026-11-19), with an extended-stable gateway build 2026.10.33 (2026-11-18) and a beta line ([releases](https://github.com/openclaw/openclaw/releases)). It is a Node application under the MIT licence.
+**Reason:** Agents belong to the product, not to the starter, and the reframe made the boundary testable: no agent tools are on by default, and the app's MCP server is read-only.
+**Tradeoff:** The project releases several times a week, so a reference pin goes stale fast. That is deliberate: a pin bump is a security review, not a default.
+**Revisit when:** a security advisory affects the reference pin, or the monthly refresh reviews the advisories for a newer release.
+
+## 017 — Core keeps plain CSS; Tailwind CSS 4 and shadcn/ui belong to PHANTOMS+
+
+**Date:** 2026-11-22 (review date)
+**Decision:** The core web app keeps plain CSS and adds no UI kit. Tailwind CSS 4 (4.3.5) and shadcn/ui (CLI 4.23.0, which also ships an MCP server, [docs](https://ui.shadcn.com/docs/mcp)) are the UI layer of the PHANTOMS+ web variant, with accounts and search. [Recommended tooling](recommended-tooling.md) keeps them as recommendations for an app built on core.
+**Reason:** Core is the smallest stack that runs, and its first build must be readable without learning a styling system. A team that wants a UI kit takes the variant built for it, rather than one that every learner of core has to carry.
+**Tradeoff:** A learner who wants a styled product starts from PHANTOMS+ or adds the layer by hand. The variants can drift; the shared policy that limits drift is the subject of issue #11.
+**Revisit when:** core gains real screens beyond the sample page, or issue #11 changes how the variants relate.
+
+## 018 — postgres.js 4 is the PostgreSQL driver
+
+**Date:** 2026-11-22 (review date)
+**Decision:** Keep postgres.js on the 4.x line. The dependency refresh of issue #3 took it from 3.4.9 to 4.0.0; `latest` is now 4.1.1, a minor bump for the refresh ([npm](https://www.npmjs.com/package/postgres)).
+**Reason:** It is the driver Drizzle documents for PostgreSQL and runs under Bun. The major was taken only behind the `database-integration` CI job, which runs the real migrations and repository against a PostgreSQL service on every merge request.
+**Tradeoff:** Bun's built-in SQL client would remove a dependency, but the Drizzle adapter for it is a separate path, and moving to it would change the database layer that learners read.
+**Revisit when:** a postgres.js 5 major is released, Drizzle 1.0 changes its driver guidance, or Bun's SQL client becomes the documented Drizzle default.
+
+## 019 — OpenTelemetry moves to the 3.x line at the next dependency refresh
+
+**Date:** 2026-11-22 (review date)
+**Decision:** At the next dependency refresh, move the trace packages to the OpenTelemetry JS 3.x line (`@opentelemetry/sdk-trace` 3.1.1, published 2026-11-09; OTLP exporter 0.301.2; API 1.10.0) and `@hono/otel` to 1.3.0, all at releases at least two weeks old on that day. This updates decision 012, which stayed on 2.x only because 3.0 (2026-10-20) was under two weeks old.
+**Evidence:** The npm `latest` tags point to the 3.x line, while 2.x is kept under `latest-2` (2.12.1, exporter 0.223.2). `@hono/otel` 1.3.0 depends on `@opentelemetry/api ^1.9.0` and pins no SDK version, so it does not block the move.
+**Reason:** The two-week rule was the only reason to wait. Staying on a line that upstream now maintains under a side tag teaches the wrong default.
+**Tradeoff:** A major move can change exporter and resource APIs. It is taken only when the existing telemetry tests (`apps/api/test/telemetry.test.ts`) pass under the pinned Bun release; if they fail, the refresh records why and stays on `latest-2`.
+**Revisit when:** the refresh lands (then mark this done in `version-policy.md`), or the 3.x line drops a feature the API uses.
+
+## No-change verdicts from the 2026-11-22 review
+
+| Choice | Verdict | Evidence (2026-11-22) | Revisit when |
+| --- | --- | --- | --- |
+| Bun (001) | Keep 1.4.4 | 1.4.5 was released on 2026-11-19, inside the two-week window ([releases](https://github.com/oven-sh/bun/releases)). | 1.4.5 is two weeks old; take it in the refresh. |
+| Turborepo (006) | Keep | `latest` 2.11.13, a patch. | As in 006. |
+| TypeScript | Keep 7.0.2 | Still `latest`. | A newer 7.x release. |
+| Biome | Keep 2.6.x | `latest` 2.6.8, a patch. | A Biome major. |
+| Hono | Keep | `latest` 4.13.20; 5.0 is still `5.0.0-rc.1` under `next`. | Hono 5 is `latest`. |
+| Next.js and React (004) | Keep, static export | Next.js `latest` 16.4.6, a patch; React 19.3.1 is current. | Next.js 17, or a need for server-only features. |
+| Zod (008) | Keep | 4.6.7 is still `latest`. | As in 008. |
+| Drizzle (007) | Keep 0.45.x | `latest` is still 0.45.4; 1.0 is at `1.0.0-rc.6`; Drizzle Kit 0.31.11 is current. | As in 007. |
+| AI SDK and adapter (002, 011) | Keep | `ai` 7.0.179, `@ai-sdk/openai-compatible` 3.0.94, `@ai-sdk/mcp` 2.0.102: patches within major 7. The adapter stays provider-neutral. | As in 011. |
+| MCP TypeScript SDK | Keep | `latest` 1.32.2; the pin is 1.32.1. | A 2.x major or a new MCP specification revision. |
+| Playwright (012) | Keep | `latest` 1.65.1; the library and the CI image tag move together. | As in 012. |
+| Milvus (013, 014) | Keep optional, pinned by digest | v3.0.6 (2026-11-11) is the latest release. v3.0.5 is now older than two weeks. Bump `compose.yaml` and `ci/milvus/Dockerfile` together. | The refresh, or a Milvus security fix. |
+| SeaweedFS (013) | Keep optional | 4.54 (2026-11-16) is the latest; 4.52 and 4.53 are older than two weeks. | The refresh. |
+| etcd (013) | Keep 3.5.x | v3.5.36 (2026-11-18) is still patched alongside 3.6 and 3.7. Check the Milvus deployment docs before moving to a newer minor. | Milvus documents a newer etcd line, or 3.5 reaches end of life. |
+| pgvector (013) | Keep 0.8.x | 0.8.7 (2026-10-01) is now older than two weeks. | The refresh. |
+| Redis or Valkey (009), Keycloak (010) | Not re-checked | Neither is installed by the starter; their entries stand. | As in 009 and 010. |
+| PHANTOMS TUI (Go and Charm) | Not decided here | Its stack, repository and name are the scope of issues #11 and #12. | Those issues are unblocked. |
 
 ## Superseding a decision
 

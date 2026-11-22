@@ -31,7 +31,19 @@ PHANTOMS is a family, not one fixed stack. The **A** is always **AI**: model acc
 | **PHANTOMS+ web** | In modernisation | You need a fuller web product: a UI kit (Tailwind CSS 4 and shadcn/ui), accounts and sign-in, search. It starts from this core and adds those layers. |
 | **PHANTOMS TUI** | Planned, not built | Your product is a terminal or SSH application, written in Go with the Charm libraries. Its scope is written; there is no repository yet. |
 
-Which repositories hold each variant, and their final names, are still being decided. This table will be updated when they are.
+How to choose:
+
+- **Start with core** if you are learning the stack, building an API-first product, or are not sure yet. Every variant shares its decisions, so nothing you learn here is wasted.
+- **Move to PHANTOMS+ web** when the product needs a designed UI, user accounts or search on day one. Core deliberately keeps plain CSS and no identity layer (decisions 010 and 017).
+- **Wait for PHANTOMS TUI** if the product lives in a terminal or over SSH; until it exists, core's API and AI adapter are the parts to reuse.
+
+What every variant keeps:
+
+- The same **A**: a provider-neutral adapter for models and agents, with server-side configuration and no vendor as the default (decisions 002 and 011).
+- An `AGENTS.md` that is the learner's way to direct coding agents: what to read first, the commands that prove a change works, and the rules an agent must not break.
+- A dated decision log and version policy: each tool is reviewed against its latest stable release and kept or swapped by a recorded decision ([decisions](docs/decisions.md), last reviewed 2026-11-22).
+
+Which repositories hold each variant, their final names, and the shared `AGENTS.md` policy across them are still being decided (issue #11); the TUI's scope is issue #12. This table will be updated when they are.
 
 ## Why this helps
 
