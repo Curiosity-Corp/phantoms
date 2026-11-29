@@ -1,10 +1,255 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
-  "labels": ["dependencies"],
-  "schedule": ["before 6am on monday"],
+  "extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
+  "labels": ["dependencies", "renovate"],
   "automerge": false,
+  "automergeType": "pr",
+  "platformAutomerge": false,
+  "ignoreTests": false,
+  "minimumReleaseAge": "14 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "branchConcurrentLimit": 5,
+  "rebaseWhen": "behind-base-branch",
+  "dependencyDashboard": true,
+  "separateMajorMinor": true,
+  "separateMultipleMajor": true,
+  "vulnerabilityAlerts": {
+    "description": "Security fixes skip the two-week rule, the schedule and the weekly group.",
+    "groupName": null,
+    "groupSlug": null,
+    "schedule": ["at any time"],
+    "minimumReleaseAge": null,
+    "prCreation": "immediate"
+  },
+  "lockFileMaintenance": {
+    "description": "Weekly lock file refresh, automerged when the pipeline is green. The window is the whole Monday (UTC) because the Renovate run may start at any hour of the day.",
+    "enabled": true,
+    "automerge": true,
+    "schedule": ["on monday"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"Bun\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| Bun \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "bun",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"Turborepo\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| Turborepo \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "turbo",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"Next.js\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| Next\\.js \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "next",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"React / React DOM\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| React \\/ React DOM \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "react",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"`@types/node`\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| `@types\\/node` \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "@types/node",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"Hono\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| Hono \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "hono",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"AI SDK\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| AI SDK \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "ai",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"Biome\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| Biome \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "@biomejs/biome",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"Drizzle ORM\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| Drizzle ORM \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "drizzle-orm",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"postgres.js\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| postgres\\.js \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "postgres",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"Playwright\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| Playwright \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "@playwright/test",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"`@hono/otel`\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| `@hono\\/otel` \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "@hono/otel",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"Milvus\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| Milvus \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "milvusdb/milvus",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"SeaweedFS\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| SeaweedFS \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "chrislusf/seaweedfs",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "docs/version-policy.md row \"etcd\" (scripts/check-versions.ts compares it with the manifests).",
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
+      "matchStrings": [
+        "\\| etcd \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
+      ],
+      "depNameTemplate": "quay.io/coreos/etcd",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Bun versions quoted in prose and in CI variables that no built-in manager reads (check-versions.ts compares the docs with packageManager).",
+      "managerFilePatterns": [
+        "/^(README|CONTRIBUTING)\\.md$/",
+        "/^docs/[^/]+\\.md$/"
+      ],
+      "matchStrings": [
+        "\\bBun (?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "oven/bun:(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "bun",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "Bun image in CI variables and comments (image: lines are read by the gitlabci manager).",
+      "managerFilePatterns": ["/^\\.gitlab-ci\\.yml$/"],
+      "matchStrings": [
+        "(?:PREFLIGHT_IMAGE: '|BUN_IMAGE=|should use )[^\\s']*?oven/bun:(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "bun",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
+    {
+      "description": "Self-contained on purpose (decision 020): this config extends only public Renovate presets, so the public mirror carries a working config. Default automerge: minor, patch, digest and pin updates. Renovate merges the MR itself (platformAutomerge false) and only on a green, non-skipped pipeline; majors are never automerged.",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "automerge": true,
+      "platformAutomerge": false
+    },
+    {
+      "description": "One MR per week: every non-major update lands in a single `weekly non-major` branch, opened on Mondays (UTC). The named groups below override groupName per package; 0.x minors opt out; security fixes stay immediate and ungrouped.",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "weekly non-major",
+      "groupSlug": "weekly-non-major",
+      "schedule": ["on monday"]
+    },
+    {
+      "description": "0.x minor bumps are breaking by semver convention: reviewed, never automerged, one MR per package.",
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "/^v?0\\./",
+      "automerge": false,
+      "groupName": null,
+      "groupSlug": null
+    },
+    {
+      "description": "Digest and pin updates carry no release timestamp worth waiting for (the two-week rule below still applies to this repository).",
+      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Majors: always a labelled MR, never automerged; the reviewer records an upgrade note.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["major"],
+      "prBodyNotes": [
+        "**MAJOR UPDATE - upgrade note required.** Do not merge until the reviewer has recorded an upgrade note in this MR (breaking changes read, rollback plan, test evidence). Automerge is disabled for majors."
+      ]
+    },
+    {
+      "description": "Two-week rule (docs/version-policy.md, decisions.md): a release must be 14 days old before it lands. Security fixes (vulnerabilityAlerts) stay immediate.",
+      "matchPackageNames": ["*"],
+      "minimumReleaseAge": "14 days"
+    },
     {
       "groupName": "Next.js and React",
       "matchPackageNames": [
@@ -17,7 +262,7 @@
     },
     {
       "groupName": "Hono",
-      "matchPackageNames": ["hono", "@hono/bun"]
+      "matchPackageNames": ["hono", "@hono/bun", "@hono/otel"]
     },
     {
       "groupName": "Drizzle",
@@ -29,7 +274,21 @@
     },
     {
       "groupName": "Bun",
-      "matchPackageNames": ["bun", "@types/bun", "oven/bun"]
+      "matchPackageNames": ["bun", "@types/bun", "oven/bun", "/oven\\/bun$/"]
+    },
+    {
+      "groupName": "Playwright",
+      "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"]
+    },
+    {
+      "groupName": "OpenTelemetry",
+      "matchPackageNames": ["/^@opentelemetry//"]
+    },
+    {
+      "description": "PostgreSQL 19 waits (decision 015): stay on 18 until the review in decisions.md is redone. Expires 2027-03-01: after that date this rule is removed and 19 is taken.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres", "/pgvector\\/pgvector$/"],
+      "allowedVersions": "/^(18(\\.\\d+)*-alpine|0\\.\\d+\\.\\d+-pg18)$/"
     }
   ]
 }

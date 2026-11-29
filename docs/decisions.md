@@ -27,6 +27,7 @@ _Last verified: 2026-11-22_ (index checked against the entries below)
 | 017 | Core keeps plain CSS; Tailwind CSS 4 and shadcn/ui belong to PHANTOMS+ | 2026-11-22 | Active |
 | 018 | postgres.js 4 is the PostgreSQL driver | 2026-11-22 | Active |
 | 019 | OpenTelemetry moves to the 3.x line at the next dependency refresh | 2026-11-22 | Active |
+| 020 | Renovate config is self-contained; it extends only public presets | 2026-11-28 | Active |
 
 Add a row here with every new entry. A superseded entry keeps its row with status "Superseded by NNN".
 
@@ -209,6 +210,14 @@ The second review of every letter and supporting tool, for issue #2. Versions ar
 **Reason:** The two-week rule was the only reason to wait. Staying on a line that upstream now maintains under a side tag teaches the wrong default.
 **Tradeoff:** A major move can change exporter and resource APIs. It is taken only when the existing telemetry tests (`apps/api/test/telemetry.test.ts`) pass under the pinned Bun release; if they fail, the refresh records why and stays on `latest-2`.
 **Revisit when:** the refresh lands (then mark this done in `version-policy.md`), or the 3.x line drops a feature the API uses.
+
+## 020 — Renovate config is self-contained; it extends only public presets
+
+**Date:** 2026-11-28
+**Decision:** `renovate.json` extends only public Renovate presets (`config:recommended`, `:dependencyDashboard`, `:semanticCommits`) and carries its own update policy: minor, patch, digest and pin updates are grouped into one weekly MR and automerged by Renovate on a green pipeline; majors and 0.x minors are reviewed; security fixes are immediate; lock files are refreshed weekly; and every release waits two weeks (`docs/version-policy.md`). These rules mirror the organisation's internal shared preset. That preset's private registry aliases and its infrastructure-only rules are left out, because this app uses neither.
+**Reason:** Decision 005 mirrors this repository publicly. A preset reference by internal group path fails `bun run check:public` and cannot be resolved by anyone using the mirror. A self-contained config works the same on both sides.
+**Tradeoff:** A later change to the shared preset does not reach this repository automatically; it has to be copied by MR.
+**Revisit when:** the shared preset is published at a public path, or its automerge, grouping or major-update rules change.
 
 ## No-change verdicts from the 2026-11-22 review
 
