@@ -1,9 +1,33 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>FocusApiary/dot-github:renovate-default"],
+  "extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
+  "labels": ["dependencies", "renovate"],
+  "automerge": false,
+  "automergeType": "pr",
+  "platformAutomerge": false,
+  "ignoreTests": false,
   "minimumReleaseAge": "14 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "branchConcurrentLimit": 5,
+  "rebaseWhen": "behind-base-branch",
+  "dependencyDashboard": true,
+  "separateMajorMinor": true,
+  "separateMultipleMajor": true,
+  "vulnerabilityAlerts": {
+    "description": "Security fixes skip the two-week rule, the schedule and the weekly group.",
+    "groupName": null,
+    "groupSlug": null,
+    "schedule": ["at any time"],
+    "minimumReleaseAge": null,
+    "prCreation": "immediate"
+  },
   "lockFileMaintenance": {
-    "description": "Shard k runs at 06:15 America/New_York (11:15 UTC); the preset's 'before 5am on monday' window (UTC) never opens for it.",
+    "description": "Weekly lock file refresh, automerged when the pipeline is green. The window is the whole Monday (UTC) because the Renovate run may start at any hour of the day.",
+    "enabled": true,
+    "automerge": true,
     "schedule": ["on monday"]
   },
   "customManagers": [
@@ -186,6 +210,41 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "Self-contained on purpose (decision 020): this config extends only public Renovate presets, so the public mirror carries a working config. Default automerge: minor, patch, digest and pin updates. Renovate merges the MR itself (platformAutomerge false) and only on a green, non-skipped pipeline; majors are never automerged.",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "automerge": true,
+      "platformAutomerge": false
+    },
+    {
+      "description": "One MR per week: every non-major update lands in a single `weekly non-major` branch, opened on Mondays (UTC). The named groups below override groupName per package; 0.x minors opt out; security fixes stay immediate and ungrouped.",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "weekly non-major",
+      "groupSlug": "weekly-non-major",
+      "schedule": ["on monday"]
+    },
+    {
+      "description": "0.x minor bumps are breaking by semver convention: reviewed, never automerged, one MR per package.",
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "/^v?0\\./",
+      "automerge": false,
+      "groupName": null,
+      "groupSlug": null
+    },
+    {
+      "description": "Digest and pin updates carry no release timestamp worth waiting for (the two-week rule below still applies to this repository).",
+      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Majors: always a labelled MR, never automerged; the reviewer records an upgrade note.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["major"],
+      "prBodyNotes": [
+        "**MAJOR UPDATE - upgrade note required.** Do not merge until the reviewer has recorded an upgrade note in this MR (breaking changes read, rollback plan, test evidence). Automerge is disabled for majors."
+      ]
+    },
     {
       "description": "Two-week rule (docs/version-policy.md, decisions.md): a release must be 14 days old before it lands. Security fixes (vulnerabilityAlerts) stay immediate.",
       "matchPackageNames": ["*"],
