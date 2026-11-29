@@ -41,7 +41,7 @@ What every variant keeps:
 
 - The same **A**: a provider-neutral adapter for models and agents, with server-side configuration and no vendor as the default (decisions 002 and 011).
 - An `AGENTS.md` that is the learner's way to direct coding agents: what to read first, the commands that prove a change works, and the rules an agent must not break.
-- A dated decision log and version policy: each tool is reviewed against its latest stable release and kept or swapped by a recorded decision ([decisions](docs/decisions.md), last reviewed 2026-11-22).
+- A dated decision log and version policy: each tool is reviewed against its latest stable release and kept or swapped by a recorded decision ([decisions](docs/decisions.md), last reviewed 2026-11-29).
 
 Which repositories hold each variant, their final names, and the shared `AGENTS.md` policy across them are still being decided (issue #11); the TUI's scope is issue #12. This table will be updated when they are.
 

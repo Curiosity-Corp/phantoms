@@ -237,7 +237,7 @@ database-integration:
   stage: verify
   image: oven/bun:1.4.4-slim
   services:
-    - name: postgres:18.6-alpine
+    - name: postgres:18.7-alpine
       alias: postgres
   variables:
     POSTGRES_DB: 'phantoms_test'
@@ -259,9 +259,9 @@ pgvector-objects-integration:
   stage: verify
   image: oven/bun:1.4.4-slim
   services:
-    - name: pgvector/pgvector:0.8.6-pg18
+    - name: pgvector/pgvector:0.8.7-pg18
       alias: pgvector
-    - name: chrislusf/seaweedfs:4.48
+    - name: chrislusf/seaweedfs:4.53
       alias: seaweedfs
       command: ['server', '-dir=/data', '-s3', '-s3.port=8333']
   variables:

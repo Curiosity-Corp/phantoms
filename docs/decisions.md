@@ -2,7 +2,7 @@
 
 This small decision log records choices that coding agents should not reverse casually.
 
-_Last verified: 2026-11-22_ (index checked against the entries below)
+_Last verified: 2026-11-29_ (index checked against the entries below)
 
 ## Index
 
@@ -28,6 +28,7 @@ _Last verified: 2026-11-22_ (index checked against the entries below)
 | 018 | postgres.js 4 is the PostgreSQL driver | 2026-11-22 | Active |
 | 019 | OpenTelemetry moves to the 3.x line at the next dependency refresh | 2026-11-22 | Active |
 | 020 | Renovate config is self-contained; it extends only public presets | 2026-11-28 | Active |
+| 021 | The dependency refresh runs through Renovate; a review lands only the image pins | 2026-11-29 | Active |
 
 Add a row here with every new entry. A superseded entry keeps its row with status "Superseded by NNN".
 
@@ -239,6 +240,47 @@ The second review of every letter and supporting tool, for issue #2. Versions ar
 | etcd (013) | Keep 3.5.x | v3.5.36 (2026-11-18) is still patched alongside 3.6 and 3.7. Check the Milvus deployment docs before moving to a newer minor. | Milvus documents a newer etcd line, or 3.5 reaches end of life. |
 | pgvector (013) | Keep 0.8.x | 0.8.7 (2026-10-01) is now older than two weeks. | The refresh. |
 | Redis or Valkey (009), Keycloak (010) | Not re-checked | Neither is installed by the starter; their entries stand. | As in 009 and 010. |
+| PHANTOMS TUI (Go and Charm) | Not decided here | Its stack, repository and name are the scope of issues #11 and #12. | Those issues are unblocked. |
+
+## Review of 2026-11-29
+
+The third review of every letter and supporting tool, for issue #2. Versions are the `latest` dist-tag on the npm registry, the newest non-prerelease on each project's GitHub releases, the push date of the Docker Hub or Quay image tag, and the PostgreSQL versioning page and 18.7 release notes, all read on 2026-11-29. No "revisit when" trigger of an earlier entry had fired. Entry 021 records how the refresh that 015, 019 and the 2026-11-22 table point to is carried out; the table after it dates every letter.
+
+## 021 — The dependency refresh runs through Renovate; a review lands only the image pins
+
+**Date:** 2026-11-29 (review date)
+**Decision:** npm pins, `bun.lock` and the OpenTelemetry 3 move of decision 019 change only through Renovate merge requests (decision 020) or another MR that runs `bun install` with the pinned Bun. The 2026-11-29 review took only the container image pins that were overdue and at least two weeks old: PostgreSQL 18.6 to 18.7, pgvector 0.8.6 to 0.8.7 (`-pg18` image), SeaweedFS 4.48 to 4.53 and etcd v3.5.34 to v3.5.35, in `compose.yaml`, `.gitlab-ci.yml` and the docs that quote them. Milvus stays at v3.0.3 by digest in this review.
+**Evidence:** PostgreSQL 18.7 was released on 2026-11-12; its notes say no dump and restore is needed within 18, and its reindex, incremental-backup and C-extension notes concern kept data, while these databases are disposable fixtures and the only extension image, `pgvector/pgvector:0.8.7-pg18`, was pushed on 2026-11-12. SeaweedFS 4.53 was pushed on 2026-11-08 (4.54 on 2026-11-16 and 4.55 on 2026-11-23 are inside the window). etcd v3.5.35 is from 2026-10-22 (v3.5.36, 2026-11-18, is inside the window). Renovate has not yet opened a merge request or a dependency dashboard here: its live configuration merged on 2026-11-28, before its first Monday window.
+**Reason:** `bun.lock` records resolved versions and integrity hashes that only `bun install` should write; a lockfile edited by hand cannot be reviewed and fails `--frozen-lockfile` on any mismatch. Renovate writes it on its own branch and the full pipeline checks it. Image tags carry no lockfile and each one is covered by a CI job that uses it (the `database-integration` job on every merge request; the pgvector, SeaweedFS and Milvus jobs on the default branch and on schedule), so taking them in the review costs one line each. Milvus is left out because a new tag needs a new digest in both `compose.yaml` and `ci/milvus/Dockerfile`, and its test runs only on the default branch (014), so it is safer alone.
+**Tradeoff:** The OpenTelemetry major and the npm patches wait for Renovate's schedule instead of landing with the review. Renovate will open the major as a separate labelled MR; the gate from 019 (`apps/api/test/telemetry.test.ts` passes under the pinned Bun, or the MR records why it stays on `latest-2`) is its upgrade note.
+**Revisit when:** the first Monday window passes with no Renovate dependency dashboard issue on this project (then an MR that runs `bun install` takes the refresh), or Renovate's merge requests stop passing `check:versions`.
+
+## Verdicts from the 2026-11-29 review
+
+| Letter or tool | Verdict | Evidence (2026-11-29) | Revisit when |
+| --- | --- | --- | --- |
+| **P** PostgreSQL (015) | Keep 18; take 18.7 | 19.0 was released 2026-11-19; 19.1 is not out. 18.7 (2026-11-12) is the current 18 minor, and the project recommends running the current minor. | As in 015. |
+| **H** Hono | Keep | `latest` 4.13.23; 5.0 is still `5.0.0-rc.1` under `next`. `@hono/otel` `latest` is 1.4.1 and moves with 019. | Hono 5 is `latest`. |
+| **A** AI SDK and adapter (002, 011) | Keep, provider-neutral | `ai` 7.0.184, `@ai-sdk/openai-compatible` 3.0.96, `@ai-sdk/mcp` 2.0.106: patches within major 7. The adapter has no vendor default. | As in 011. |
+| **A** MCP TypeScript SDK and specification | Keep | SDK `latest` 1.32.2; specification revision 2026-07-28 is still the newest final release. | A 2.x SDK or a new specification revision. |
+| **N** Next.js and React (004) | Keep, static export | Next.js `latest` 16.4.6, with 16.5.0 at `rc.0`; React 19.3.1. | Next.js 17, or a need for server-only features. |
+| **T** Turborepo (006) | Keep | `latest` 2.11.13, a patch. | As in 006. |
+| **T** TypeScript | Keep 7.0.2 | Still `latest`; 7.1.0 is at beta. | A newer 7.x release. |
+| **O** OpenClaw (016) | Keep optional; reference pin unchanged | v2026.11.12 was released 2026-11-29; v2026.12.1-beta.1 is a pre-release. A pin bump is an advisory review (016). | As in 016. |
+| **M** Milvus (013, 014) | Keep optional, v3.0.3 by digest | v3.0.6 (2026-11-11) is the latest release; client/v3.0.1 (2026-11-23) is the SDK. Bump alone, per 021. | Its own MR, or a Milvus security fix. |
+| **S** SeaweedFS (013) | Keep optional; take 4.53 | 4.55 (2026-11-23) is the latest; 4.53 is the newest outside the two-week window. | The next refresh. |
+| etcd (013) | Keep 3.5.x; take v3.5.35 | 3.5, 3.6 and 3.7 were all patched on 2026-11-18 and 2026-11-19. | Milvus documents a newer etcd line, or 3.5 reaches end of life. |
+| pgvector (013) | Keep 0.8.x; take 0.8.7 | `0.8.7-pg18` image pushed 2026-11-12. | The next refresh, or PostgreSQL 19 (015). |
+| Bun (001) | Keep 1.4.4 | 1.4.5 (2026-11-19) is two weeks old on 2026-12-03; Renovate's Bun group carries it. | As in 001. |
+| Biome | Keep 2.6.x | `latest` 2.6.9, a patch. | A Biome major. |
+| Zod (008) | Keep | 4.6.7 is still `latest`. | As in 008. |
+| Drizzle ORM and Kit (007) | Keep 0.45.x | `latest` 0.45.4; 1.0 is at `1.0.0-rc.6`; Kit 0.31.11. | As in 007. |
+| postgres.js (018) | Keep 4.x | `latest` 4.1.1, a minor. | As in 018. |
+| OpenTelemetry JS (019) | Move to 3.x through Renovate (021) | `@opentelemetry/sdk-trace` 3.1.1 (2026-11-09) is now past two weeks; exporter 0.301.2; API 1.10.0; 2.x is `latest-2` (2.12.1). | As in 019. |
+| Playwright (012) | Keep | `latest` 1.65.1; Renovate moves the library and the CI image tag together. | As in 012. |
+| Redis or Valkey (009) | Keep both named, optional | Redis 8.12.0 (2026-11-22); Valkey 9.2.1 (2026-11-26). Neither is installed by the starter. | As in 009. |
+| Keycloak (010) | Keep as the OIDC example | 26.8.2 (2026-11-05). | As in 010. |
+| Tailwind CSS and shadcn/ui (017) | Not re-checked | They belong to PHANTOMS+, not core. | As in 017. |
 | PHANTOMS TUI (Go and Charm) | Not decided here | Its stack, repository and name are the scope of issues #11 and #12. | Those issues are unblocked. |
 
 ## Superseding a decision
