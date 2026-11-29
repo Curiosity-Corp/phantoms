@@ -139,7 +139,7 @@ Back up:
 docker compose --profile retrieval stop milvus etcd seaweedfs
 for v in etcd seaweedfs milvus; do
   docker run --rm -v "$COMPOSE_PROJECT_NAME-$v-data":/data:ro -v "$PWD/backup":/backup \
-    docker.io/library/postgres:18.6-alpine tar czf "/backup/$v.tgz" -C /data .
+    docker.io/library/postgres:18.7-alpine tar czf "/backup/$v.tgz" -C /data .
 done
 docker compose --profile retrieval start etcd seaweedfs milvus
 ```
@@ -149,12 +149,12 @@ Restore into empty volumes (remove the old ones first with `docker volume rm`, a
 ```sh
 for v in etcd seaweedfs milvus; do
   docker run --rm -v "$COMPOSE_PROJECT_NAME-$v-data":/data -v "$PWD/backup":/backup:ro \
-    docker.io/library/postgres:18.6-alpine tar xzf "/backup/$v.tgz" -C /data
+    docker.io/library/postgres:18.7-alpine tar xzf "/backup/$v.tgz" -C /data
 done
 docker compose --profile retrieval --profile objects up -d --wait
 ```
 
-Tested: Milvus segment files had been flushed to SeaweedFS before the backup. After restoring into freshly created volumes, the same number of segment objects was in the bucket, a Milvus collection created before the backup returned the same search results, and an object written to SeaweedFS before the backup read back unchanged. Milvus flushes on its own schedule; call the collection `flush` API first if you need a backup to include recent inserts in object storage. (The `postgres:18.6-alpine` image is only a pinned source of `tar`; any image with `tar` works.)
+Tested: Milvus segment files had been flushed to SeaweedFS before the backup. After restoring into freshly created volumes, the same number of segment objects was in the bucket, a Milvus collection created before the backup returned the same search results, and an object written to SeaweedFS before the backup read back unchanged. Milvus flushes on its own schedule; call the collection `flush` API first if you need a backup to include recent inserts in object storage. (The `postgres:18.7-alpine` image is only a pinned source of `tar`; any image with `tar` works.)
 
 On a host with SELinux, add `:z` to the volume options. For production, Milvus documents a dedicated tool, [`milvus-backup`](https://github.com/zilliztech/milvus-backup), that backs up collections while running; this starter has not tested it with the pinned Milvus. Whatever you use, restore into a scratch environment on a schedule and run a real search, not only a file check.
 
