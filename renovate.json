@@ -1,22 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "local>FocusApiary/dot-github:renovate-default"
-  ],
+  "extends": ["local>FocusApiary/dot-github:renovate-default"],
   "minimumReleaseAge": "14 days",
   "lockFileMaintenance": {
     "description": "Shard k runs at 06:15 America/New_York (11:15 UTC); the preset's 'before 5am on monday' window (UTC) never opens for it.",
-    "schedule": [
-      "on monday"
-    ]
+    "schedule": ["on monday"]
   },
   "customManagers": [
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"Bun\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| Bun \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -26,9 +20,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"Turborepo\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| Turborepo \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -38,9 +30,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"Next.js\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| Next\\.js \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -50,9 +40,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"React / React DOM\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| React \\/ React DOM \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -62,9 +50,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"`@types/node`\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| `@types\\/node` \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -74,9 +60,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"Hono\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| Hono \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -86,9 +70,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"AI SDK\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| AI SDK \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -98,9 +80,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"Biome\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| Biome \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -110,9 +90,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"Drizzle ORM\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| Drizzle ORM \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -122,9 +100,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"postgres.js\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| postgres\\.js \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -134,9 +110,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"Playwright\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| Playwright \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -146,9 +120,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"`@hono/otel`\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| `@hono\\/otel` \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -158,9 +130,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"Milvus\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| Milvus \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -171,9 +141,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"SeaweedFS\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| SeaweedFS \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -184,9 +152,7 @@
     {
       "customType": "regex",
       "description": "docs/version-policy.md row \"etcd\" (scripts/check-versions.ts compares it with the manifests).",
-      "managerFilePatterns": [
-        "/^docs/version-policy\\.md$/"
-      ],
+      "managerFilePatterns": ["/^docs/version-policy\\.md$/"],
       "matchStrings": [
         "\\| etcd \\| `?(?<currentValue>v?\\d+\\.\\d+(?:\\.\\d+)?)`? \\|"
       ],
@@ -211,9 +177,7 @@
     {
       "customType": "regex",
       "description": "Bun image in CI variables and comments (image: lines are read by the gitlabci manager).",
-      "managerFilePatterns": [
-        "/^\\.gitlab-ci\\.yml$/"
-      ],
+      "managerFilePatterns": ["/^\\.gitlab-ci\\.yml$/"],
       "matchStrings": [
         "(?:PREFLIGHT_IMAGE: '|BUN_IMAGE=|should use )[^\\s']*?oven/bun:(?<currentValue>\\d+\\.\\d+\\.\\d+)"
       ],
@@ -224,9 +188,7 @@
   "packageRules": [
     {
       "description": "Two-week rule (docs/version-policy.md, decisions.md): a release must be 14 days old before it lands. Security fixes (vulnerabilityAlerts) stay immediate.",
-      "matchPackageNames": [
-        "*"
-      ],
+      "matchPackageNames": ["*"],
       "minimumReleaseAge": "14 days"
     },
     {
@@ -241,57 +203,32 @@
     },
     {
       "groupName": "Hono",
-      "matchPackageNames": [
-        "hono",
-        "@hono/bun",
-        "@hono/otel"
-      ]
+      "matchPackageNames": ["hono", "@hono/bun", "@hono/otel"]
     },
     {
       "groupName": "Drizzle",
-      "matchPackageNames": [
-        "drizzle-orm",
-        "drizzle-kit"
-      ]
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit"]
     },
     {
       "groupName": "AI SDK",
-      "matchPackageNames": [
-        "ai",
-        "/^@ai-sdk//"
-      ]
+      "matchPackageNames": ["ai", "/^@ai-sdk//"]
     },
     {
       "groupName": "Bun",
-      "matchPackageNames": [
-        "bun",
-        "@types/bun",
-        "oven/bun",
-        "/oven\\/bun$/"
-      ]
+      "matchPackageNames": ["bun", "@types/bun", "oven/bun", "/oven\\/bun$/"]
     },
     {
       "groupName": "Playwright",
-      "matchPackageNames": [
-        "@playwright/test",
-        "mcr.microsoft.com/playwright"
-      ]
+      "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"]
     },
     {
       "groupName": "OpenTelemetry",
-      "matchPackageNames": [
-        "/^@opentelemetry//"
-      ]
+      "matchPackageNames": ["/^@opentelemetry//"]
     },
     {
       "description": "PostgreSQL 19 waits (decision 015): stay on 18 until the review in decisions.md is redone. Expires 2027-03-01: after that date this rule is removed and 19 is taken.",
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "postgres",
-        "/pgvector\\/pgvector$/"
-      ],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres", "/pgvector\\/pgvector$/"],
       "allowedVersions": "/^(18(\\.\\d+)*-alpine|0\\.\\d+\\.\\d+-pg18)$/"
     }
   ]
