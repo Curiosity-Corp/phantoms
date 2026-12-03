@@ -394,7 +394,7 @@ uses different tools:
 | `bun run build` | production build, when the app has a build step |
 | `bun run db:check` | schema and migration validation |
 | `database-integration` | apply migrations and exercise database access with disposable PostgreSQL |
-| `pgvector-objects-integration` | optional: pgvector search and the SeaweedFS S3 API in disposable services, on a schedule or by hand ([retrieval.md](retrieval.md)) |
+| `pgvector-objects-integration` | optional: pgvector search and the SeaweedFS S3 API in disposable services, on a schedule, relevant default-branch pushes, or by hand ([retrieval.md](retrieval.md)) |
 | `bun run test:e2e` | Playwright browser journeys against the built static web app (run `bun run build` first); needs browsers, not network |
 
 CI owns the order and environment; the repository owns the commands. Keep
@@ -428,7 +428,7 @@ Bun) and fails when the installed `@playwright/test` version differs from
 applies the separate vector migrations, and runs the tests that
 `OBJECTS_INTEGRATION=1` and `PGVECTOR_DATABASE_URL` enable: vector insert and
 search, and an S3 write, read and delete. It is not part of the default path: it
-runs on pipeline schedules and can be started manually on a merge request
+runs on pipeline schedules and relevant default-branch pushes and can be started manually on a merge request
 (`allow_failure: true`, so an unstarted job does not block the merge). Create a
 schedule under CI/CD settings. A failing scheduled run shows as a failed
 pipeline. A scheduled pipeline on the default branch also runs that branch's

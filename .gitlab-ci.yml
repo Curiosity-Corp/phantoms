@@ -186,9 +186,8 @@ e2e:
 
 # Optional retrieval services: pgvector and SeaweedFS (the `pgvector` and
 # `objects` Compose profiles) as disposable job services. It runs on pipeline
-# schedules and can be started by hand on a merge request; it never runs on
-# ordinary pushes, so the default path stays light and needs none of these
-# images. Create the schedule in the project's CI/CD settings. Versions repeat
+# schedules, relevant default-branch pushes, and manually on merge requests.
+# Create the schedule in the project's CI/CD settings. Versions repeat
 # compose.yaml; change them together (docs/retrieval.md).
 #
 # Milvus is not part of this job: it needs an image built on the protected
@@ -244,6 +243,12 @@ pgvector-objects-integration:
     - bun test packages/db apps/api/test/retrieval.integration.test.ts
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - compose.yaml
+        - .gitlab-ci.yml
+        - packages/db/**/*
+        - apps/api/test/retrieval.integration.test.ts
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: manual
       allow_failure: true
