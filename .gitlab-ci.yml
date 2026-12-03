@@ -199,6 +199,13 @@ pgvector-objects-integration:
     - name: '${IMAGE_REGISTRY}/dockerhub-proxy/pgvector/pgvector:0.8.7-pg18'
       alias: pgvector
       variables:
+        # The runner pool starts every container as uid 1000 (pod security
+        # context), and the image's /var/lib/postgresql belongs to the postgres
+        # user (uid 999, mode 755), so the default PGDATA cannot be created:
+        # "mkdir: cannot create directory '/var/lib/postgresql/18': Permission
+        # denied", exit 1 before any log stream opens (issue #19). /tmp is
+        # writable by any uid in every image and runner; the data is disposable.
+        PGDATA: '/tmp/pgvector/18/docker'
         POSTGRES_DB: 'phantoms_test'
         POSTGRES_USER: 'phantoms'
         POSTGRES_PASSWORD: 'ci-only-password'

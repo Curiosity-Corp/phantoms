@@ -29,6 +29,7 @@ _Last verified: 2026-11-29_ (index checked against the entries below)
 | 019 | OpenTelemetry moves to the 3.x line at the next dependency refresh | 2026-11-22 | Active |
 | 020 | Renovate config is self-contained; it extends only public presets | 2026-11-28 | Active |
 | 021 | The dependency refresh runs through Renovate; a review lands only the image pins | 2026-11-29 | Active |
+| 022 | The CI pgvector service keeps its data in /tmp so a non-root uid can start it | 2026-12-03 | Active |
 
 Add a row here with every new entry. A superseded entry keeps its row with status "Superseded by NNN".
 
@@ -282,6 +283,15 @@ The third review of every letter and supporting tool, for issue #2. Versions are
 | Keycloak (010) | Keep as the OIDC example | 26.8.2 (2026-11-05). | As in 010. |
 | Tailwind CSS and shadcn/ui (017) | Not re-checked | They belong to PHANTOMS+, not core. | As in 017. |
 | PHANTOMS TUI (Go and Charm) | Not decided here | Its stack, repository and name are the scope of issues #11 and #12. | Those issues are unblocked. |
+
+## 022 — The CI pgvector service keeps its data in /tmp so a non-root uid can start it
+
+**Date:** 2026-12-03
+**Decision:** The `pgvector-objects-integration` job sets `PGDATA=/tmp/pgvector/18/docker` on its pgvector service and runs the upstream `pgvector/pgvector` image unchanged. Compose keeps the image default, because there the container starts as root and owns its volume.
+**Evidence:** The job's first run (pipeline 193032, issue #19) ended with "container \"pgvector\" terminated with non-zero status: 1" and no service log. The runner pool's pod security context starts every container as uid 1000 and gid 1000 (decision 014). Run as uid 1000, the 0.8.7-pg18 image prints "mkdir: cannot create directory '/var/lib/postgresql/18': Permission denied" and exits 1, because `/var/lib/postgresql` is `postgres:postgres` with mode 755; with `PGDATA` under `/tmp` the same uid initialises the cluster, accepts connections and loads `vector` 0.8.7.
+**Options not taken:** a derived image as for Milvus (014) adds a build job for a permission the entrypoint already handles; a runner that lets the service run as uid 999 widens the shared pool's security context for one test.
+**Tradeoff:** On this runner pool `/tmp` is memory-backed, so the test database counts against the service's memory limit; it is tens of megabytes. The data is disposable.
+**Revisit when:** the runner pool allows a per-service user, or the image's data directory becomes writable by any uid.
 
 ## Superseding a decision
 

@@ -261,6 +261,10 @@ pgvector-objects-integration:
   services:
     - name: pgvector/pgvector:0.8.7-pg18
       alias: pgvector
+      variables:
+        # A runner that starts containers as a non-root uid cannot create the
+        # image's default PGDATA; see "Optional retrieval job" below.
+        PGDATA: '/tmp/pgvector/18/docker'
     - name: chrislusf/seaweedfs:4.53
       alias: seaweedfs
       command: ['server', '-dir=/data', '-s3', '-s3.port=8333']
@@ -433,6 +437,18 @@ runs on pipeline schedules and relevant default-branch pushes and can be started
 schedule under CI/CD settings. A failing scheduled run shows as a failed
 pipeline. A scheduled pipeline on the default branch also runs that branch's
 other jobs, including the image build.
+
+The pgvector service sets `PGDATA` to `/tmp/pgvector/18/docker`. The shared
+runner pool starts every container as uid 1000 and gid 1000, and the PostgreSQL
+18 image keeps its default data directory under `/var/lib/postgresql`, which
+belongs to its postgres user (uid 999, mode 755). With the default, the
+entrypoint stops at once with "mkdir: cannot create directory
+'/var/lib/postgresql/18': Permission denied" and exit status 1, before the
+runner can attach to its log, so even `CI_DEBUG_SERVICES` shows nothing (#19).
+`/tmp` is writable by any uid, and the entrypoint supports a non-root uid with
+a writable data directory, so the upstream image runs unchanged (decision 022).
+`ci/test/pgvector-rules.test.ts` keeps the setting and the Compose image tag in
+the job.
 
 Milvus is not in this job. The upstream Milvus image can only be run by its own
 uid 999 (its binary and libraries are mode 774), while the shared runner pool
