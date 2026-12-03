@@ -28,7 +28,7 @@ Official sources, opened on 2026-11-03: [Bun releases](https://github.com/oven-s
 | Service | Reference version | Before adoption |
 | --- | --- | --- |
 | OpenClaw | `v2026.10.10` | Fast-moving: review its published security advisories before each pin bump. Review the release, isolate the gateway, and configure per-agent tool permissions. |
-| Milvus | `v3.0.3` | Runnable in the `retrieval` profile and tested against SeaweedFS ([retrieval.md](retrieval.md)). The newest image at least two weeks old on the check date; v3.0.5 was the latest release at the 2026-11-03 review (decision table in [decisions.md](decisions.md)). Pinned by digest in `compose.yaml` and `ci/milvus/Dockerfile` (the CI image that any uid can run, decision 014); change both together. Verify query workload, authentication, and production backups before adoption. |
+| Milvus | `v3.0.6` | Runnable in the `retrieval` profile and tested against SeaweedFS ([retrieval.md](retrieval.md)). The newest image at least two weeks old on the check date: v3.0.7 (created 2026-12-01) was not yet old enough on 2026-12-03, so v3.0.6 (created 2026-11-10) is pinned (decision table in [decisions.md](decisions.md)). Pinned by digest in `compose.yaml` and `ci/milvus/Dockerfile` (the CI image that any uid can run, decision 014); change both together. Verify query workload, authentication, and production backups before adoption. |
 | SeaweedFS | `4.53` | Runnable in the `objects` and `retrieval` profiles. Same two-week rule: 4.53 (image pushed 2026-11-08) was the newest at least two weeks old on 2026-11-29; 4.55 was the latest release that day. Test retention, access control, and recovery with your client before adoption. |
 | etcd | `v3.5.35` | Milvus metadata store in the `retrieval` profile. v3.5.36 (2026-11-18) was under two weeks old on 2026-11-29. |
 | pgvector | `0.8.7` (image `pgvector/pgvector:0.8.7-pg18`, pushed 2026-11-12) | Runnable in the `pgvector` profile. 0.8.7 fixes an IVFFlat build overflow; the starter uses HNSW, so it is a routine patch here. |
@@ -65,7 +65,7 @@ Each component was last checked against its official release source on the date 
 | PostgreSQL | 2026-11-29 | Keep 18, now 18.7; 19 waits for 19.1 (015) |
 | Tailwind CSS and shadcn/ui | 2026-11-22 | PHANTOMS+ only; core keeps plain CSS (017) |
 | OpenClaw | 2026-11-29 | Keep optional, separately deployed; pin bump is an advisory review (016) |
-| Milvus | 2026-11-29 | Keep optional, pinned by digest, runs in CI (013, 014); bump in its own MR |
+| Milvus | 2026-12-03 | Keep optional, pinned by digest, runs in CI (013, 014); bump in its own MR |
 | SeaweedFS | 2026-11-29 | Keep optional, now 4.53 (013) |
 | etcd and pgvector | 2026-11-29 | Keep, now v3.5.35 and 0.8.7 (013) |
 | Redis or Valkey | 2026-11-29 | Optional, both named (009) |
