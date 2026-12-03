@@ -17,7 +17,7 @@
 #
 # Keep the tag and digest equal to the milvus image in compose.yaml. Built only
 # by the milvus-ci-image job in .gitlab-ci.yml, never locally.
-ARG MILVUS_IMAGE=docker.io/milvusdb/milvus:v3.0.3@sha256:08747249b27c64f158db79a53ba008f89314ee240c731e585a7ec4fb7140731e
+ARG MILVUS_IMAGE=docker.io/milvusdb/milvus:v3.0.6@sha256:6c606011b3d9124487344b80434d98094624ef359e8a33715263fd1206772069
 FROM ${MILVUS_IMAGE}
 
 USER root
