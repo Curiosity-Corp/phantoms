@@ -26,10 +26,11 @@ _Last verified: 2026-11-29_ (index checked against the entries below)
 | 016 | OpenClaw stays an optional, separately deployed agent runtime | 2026-11-22 | Active |
 | 017 | Core keeps plain CSS; Tailwind CSS 4 and shadcn/ui belong to PHANTOMS+ | 2026-11-22 | Active |
 | 018 | postgres.js 4 is the PostgreSQL driver | 2026-11-22 | Active |
-| 019 | OpenTelemetry moves to the 3.x line at the next dependency refresh | 2026-11-22 | Active |
+| 019 | OpenTelemetry moves to the 3.x line at the next dependency refresh | 2026-11-22 | Active; carried out by 023 |
 | 020 | Renovate config is self-contained; it extends only public presets | 2026-11-28 | Active |
 | 021 | The dependency refresh runs through Renovate; a review lands only the image pins | 2026-11-29 | Active |
 | 022 | The CI pgvector service keeps its data in /tmp so a non-root uid can start it | 2026-12-03 | Active |
+| 023 | OpenTelemetry 3.x lands through Renovate MR !24, with two deviations from 019 | 2026-12-04 | Active |
 
 Add a row here with every new entry. A superseded entry keeps its row with status "Superseded by NNN".
 
@@ -292,6 +293,17 @@ The third review of every letter and supporting tool, for issue #2. Versions are
 **Options not taken:** a derived image as for Milvus (014) adds a build job for a permission the entrypoint already handles; a runner that lets the service run as uid 999 widens the shared pool's security context for one test.
 **Tradeoff:** On this runner pool `/tmp` is memory-backed, so the test database counts against the service's memory limit; it is tens of megabytes. The data is disposable.
 **Revisit when:** the runner pool allows a per-service user, or the image's data directory becomes writable by any uid.
+
+## 023 — OpenTelemetry 3.x lands through Renovate MR !24, with two deviations from 019
+
+**Date:** 2026-12-04
+**Decision:** The trace packages move to the OpenTelemetry JS 3.x line through !24, as 019 asks: `@opentelemetry/context-async-hooks`, `core`, `resources` and `sdk-trace` 3.1.1; `@opentelemetry/api` 1.10.0; `@opentelemetry/exporter-trace-otlp-http` 0.301.1. `@hono/otel` stays at 1.2.0. The lockfile is regenerated with the pinned Bun, so each OpenTelemetry package resolves once.
+**Evidence:** The API uses only surfaces that survive v3: `apps/api/src/telemetry.ts` (`TracerProvider`, `OTLPTraceExporter`, `AsyncLocalStorageContextManager`, `W3CTraceContextPropagator`, `resourceFromAttributes`, `BatchSpanProcessor`, `SimpleSpanProcessor`), `middleware.ts` (`trace.getActiveSpan()`), `app.ts` (type import) and `apps/api/test/telemetry.test.ts` (`InMemorySpanExporter`). None of the removed APIs (`sdk-trace-node`, `shim-opentracing`, `AsyncHooksContextManager`, `forceFlushTimeoutMillis`) is used. The Renovate MR left the API at 1.9.1, which the 3.x peers reject, so the fix-forward commit pins 1.10.0. The gate of 019, the telemetry tests passing under the pinned Bun, is met by the train pipeline 196474 on head 4a1397a7 of !24 (the earlier note on !24 cited 196453, which tested the older sha 45b3538c). This entry is accepted only when that pipeline is green.
+**Deviations from 019:** (1) 019 names exporter 0.301.2. !24 pins 0.301.1, which the MR's note says pins `sdk-trace` 3.1.1 exactly; 0.301.2 was not compared in this decision. (2) 019 moves `@hono/otel` to 1.3.0. !24 does not move it, and the note does not say why. Both stay open for the next refresh; 0.301.2 and `@hono/otel` 1.3.0 or later are to be checked then.
+**Options not taken:** staying on `latest-2` (2.12.x), which 019 rejects, and a hand-made lockfile edit instead of a `bun install` run with the pinned Bun.
+**Tradeoff:** The trace API now requires `@opentelemetry/api` 1.10.0 or later. Any future package that peers on `<1.10` will fail at install.
+**Rollback:** A forward MR re-pins the six packages to the 2.12.x line (api 1.9.1, exporter 0.223.0) and regenerates `bun.lock`. Do not revert the !24 commits.
+**Revisit when:** the next OpenTelemetry major, or the exporter or `@hono/otel` pins in the deviations are checked.
 
 ## Superseding a decision
 
